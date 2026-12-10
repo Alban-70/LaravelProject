@@ -13,6 +13,9 @@ type Plante = {
     description: string;
     exposition: string;
     frequence_arrosage: string;
+    user: {
+        name: string;
+    };
     type: {
         nom: string;
     };
@@ -76,6 +79,9 @@ function deleteConseil(id: number): void {
                     class="rounded-lg bg-white p-6 shadow-sm"
                 >
                     <h2 class="text-xl font-semibold text-green-800">{{ plante.nom }}</h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        <strong>Ajoutée par :</strong> {{ plante.user.name }}
+                    </p>
                     <p class="mt-3">{{ plante.description }}</p>
                     <p class="mt-3"><strong>Type :</strong> {{ plante.type.nom }}</p>
                     <p><strong>Exposition :</strong> {{ plante.exposition }}</p>

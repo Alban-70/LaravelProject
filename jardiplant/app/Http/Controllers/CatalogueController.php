@@ -10,7 +10,7 @@ class CatalogueController extends Controller
 {
     public function index(): Response
     {
-        $plantes = Plante::with(['type', 'conseils'])->get();
+        $plantes = Plante::with(['type', 'conseils', 'user:id,name'])->get();
 
         return Inertia::render('Catalogue', [
             'plantes' => $plantes,

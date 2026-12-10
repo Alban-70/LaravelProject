@@ -9,7 +9,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 test('visitors can see plants with their type and advice', function () {
     $this->withoutVite();
 
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'name' => 'Alice Martin',
+        'email' => 'alice@example.com',
+    ]);
     $type = Type::factory()->create(['nom' => 'Fleur']);
     $plante = Plante::factory()->create([
         'nom' => 'Rose',
@@ -29,6 +32,8 @@ test('visitors can see plants with their type and advice', function () {
             ->component('Catalogue')
             ->has('plantes', 1)
             ->where('plantes.0.nom', 'Rose')
+            ->where('plantes.0.user.name', 'Alice Martin')
+            ->missing('plantes.0.user.email')
             ->where('plantes.0.type.nom', 'Fleur')
             ->where('plantes.0.conseils.0.contenu', 'Arrosez régulièrement.')
         );
