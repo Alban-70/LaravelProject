@@ -33,10 +33,10 @@ defineProps<{
             <nav class="flex gap-4">
                 <Link
                     v-if="$page.props.auth.user"
-                    href="/dashboard"
+                    :href="route('jardin.index')"
                     class="text-green-800 hover:underline"
                 >
-                    Mon espace
+                    Mon jardin
                 </Link>
                 <template v-else>
                     <Link href="/login" class="text-green-800 hover:underline">Connexion</Link>
