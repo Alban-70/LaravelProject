@@ -45,6 +45,14 @@ function deleteConseil(id: number): void {
                     <Link :href="route('conseils.create')" class="text-green-800 hover:underline">
                         Ajouter un conseil
                     </Link>
+                    <Link
+                        :href="route('logout')"
+                        method="post"
+                        as="button"
+                        class="text-green-800 hover:underline"
+                    >
+                        Déconnexion
+                    </Link>
                 </template>
                 <template v-else>
                     <Link href="/login" class="text-green-800 hover:underline">Connexion</Link>
