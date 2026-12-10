@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
+
+type Conseil = {
+    id: number;
+    contenu: string;
+};
+
+type Plante = {
+    id: number;
+    nom: string;
+    description: string;
+    exposition: string;
+    frequence_arrosage: string;
+    type: {
+        nom: string;
+    };
+    conseils: Conseil[];
+};
+
+defineProps<{
+    plantes: Plante[];
+}>();
+</script>
+
+<template>
+    <Head title="Catalogue des plantes" />
+
+    <main class="min-h-screen bg-green-50 px-6 py-8 text-gray-800">
+        <header class="mx-auto flex max-w-5xl items-center justify-between">
+            <Link href="/" class="text-2xl font-bold text-green-800">Jardi Plant</Link>
+
+            <nav class="flex gap-4">
+                <Link
+                    v-if="$page.props.auth.user"
+                    href="/dashboard"
+                    class="text-green-800 hover:underline"
+                >
+                    Mon espace
+                </Link>
+                <template v-else>
+                    <Link href="/login" class="text-green-800 hover:underline">Connexion</Link>
+                    <Link href="/register" class="text-green-800 hover:underline">Inscription</Link>
+                </template>
+            </nav>
+        </header>
+
+        <section class="mx-auto mt-12 max-w-5xl">
+            <h1 class="text-3xl font-bold text-green-900">Catalogue des plantes</h1>
+            <p class="mt-2 text-gray-600">Découvrez les plantes et les conseils de jardinage.</p>
+
+            <p v-if="plantes.length === 0" class="mt-8 rounded bg-white p-6">
+                Aucune plante n'est disponible pour le moment.
+            </p>
+
+            <div v-else class="mt-8 grid gap-6 md:grid-cols-2">
+                <article
+                    v-for="plante in plantes"
+                    :key="plante.id"
+                    class="rounded-lg bg-white p-6 shadow-sm"
+                >
+                    <h2 class="text-xl font-semibold text-green-800">{{ plante.nom }}</h2>
+                    <p class="mt-3">{{ plante.description }}</p>
+                    <p class="mt-3"><strong>Type :</strong> {{ plante.type.nom }}</p>
+                    <p><strong>Exposition :</strong> {{ plante.exposition }}</p>
+                    <p><strong>Arrosage :</strong> {{ plante.frequence_arrosage }}</p>
+
+                    <div class="mt-4">
+                        <h3 class="font-semibold">Conseils</h3>
+                        <ul v-if="plante.conseils.length > 0" class="mt-2 list-inside list-disc">
+                            <li v-for="conseil in plante.conseils" :key="conseil.id">
+                                {{ conseil.contenu }}
+                            </li>
+                        </ul>
+                        <p v-else class="mt-2 text-gray-600">Aucun conseil pour cette plante.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+</template>
