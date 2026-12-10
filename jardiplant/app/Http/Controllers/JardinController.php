@@ -23,7 +23,41 @@ class JardinController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->user()->plantes()->create($this->validatePlant($request));
+
+        return to_route('jardin.index');
+    }
+
+    public function edit(Request $request, int $id): Response
+    {
+        $plante = $request->user()->plantes()->findOrFail($id);
+        $types = Type::all();
+
+        return Inertia::render('Jardin/Edit', [
+            'plante' => $plante,
+            'types' => $types,
+        ]);
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $plante = $request->user()->plantes()->findOrFail($id);
+        $plante->update($this->validatePlant($request));
+
+        return to_route('jardin.index');
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $plante = $request->user()->plantes()->findOrFail($id);
+        $plante->delete();
+
+        return to_route('jardin.index');
+    }
+
+    private function validatePlant(Request $request): array
+    {
+        return $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'required|string',
             'exposition' => 'required|string|max:255',
@@ -37,9 +71,5 @@ class JardinController extends Controller
             'type_id.required' => 'Le type de plante est obligatoire.',
             'type_id.exists' => 'Le type sélectionné n’existe pas.',
         ]);
-
-        $request->user()->plantes()->create($validated);
-
-        return to_route('jardin.index');
     }
 }

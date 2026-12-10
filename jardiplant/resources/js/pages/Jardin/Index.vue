@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 
 type Type = {
     id: number;
@@ -32,6 +32,12 @@ function submit(): void {
     form.post(route('jardin.store'), {
         onSuccess: () => form.reset(),
     });
+}
+
+function deletePlant(id: number): void {
+    if (window.confirm('Voulez-vous vraiment supprimer cette plante ?')) {
+        router.delete(route('jardin.destroy', id));
+    }
 }
 </script>
 
@@ -124,6 +130,21 @@ function submit(): void {
                         <p class="mt-2"><strong>Type :</strong> {{ plante.type.nom }}</p>
                         <p><strong>Exposition :</strong> {{ plante.exposition }}</p>
                         <p><strong>Arrosage :</strong> {{ plante.frequence_arrosage }}</p>
+                        <div class="mt-4 flex gap-3">
+                            <Link
+                                :href="route('jardin.edit', plante.id)"
+                                class="text-green-800 hover:underline"
+                            >
+                                Modifier
+                            </Link>
+                            <button
+                                type="button"
+                                class="text-red-700 hover:underline"
+                                @click="deletePlant(plante.id)"
+                            >
+                                Supprimer
+                            </button>
+                        </div>
                     </article>
                 </div>
             </section>

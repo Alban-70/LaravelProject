@@ -105,3 +105,144 @@ test('a plant must use an existing type', function () {
 
     $this->assertDatabaseCount('plantes', 0);
 });
+
+test('a user can open the edit form for their own plant', function () {
+    $this->withoutVite();
+
+    $user = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $user->plantes()->create([
+        'nom' => 'Ma plante',
+        'description' => 'Une plante de test.',
+        'exposition' => 'Soleil',
+        'frequence_arrosage' => 'Hebdomadaire',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('jardin.edit', $plante->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Jardin/Edit')
+            ->where('plante.nom', 'Ma plante')
+            ->where('plante.type_id', $type->id)
+        );
+});
+
+test('a user cannot open another user’s plant edit form', function () {
+    $owner = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $owner->plantes()->create([
+        'nom' => 'Plante privée',
+        'description' => 'Une plante de test.',
+        'exposition' => 'Soleil',
+        'frequence_arrosage' => 'Hebdomadaire',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($otherUser)
+        ->get(route('jardin.edit', $plante->id))
+        ->assertNotFound();
+});
+
+test('a user can update a plant in their own garden', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $user->plantes()->create([
+        'nom' => 'Ancien nom',
+        'description' => 'Ancienne description.',
+        'exposition' => 'Ombre',
+        'frequence_arrosage' => 'Mensuel',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('jardin.update', $plante->id), [
+            'nom' => 'Nouveau nom',
+            'description' => 'Nouvelle description.',
+            'exposition' => 'Soleil',
+            'frequence_arrosage' => 'Hebdomadaire',
+            'type_id' => $type->id,
+            'user_id' => $otherUser->id,
+        ])
+        ->assertRedirect(route('jardin.index'));
+
+    $this->assertDatabaseHas('plantes', [
+        'id' => $plante->id,
+        'nom' => 'Nouveau nom',
+        'user_id' => $user->id,
+    ]);
+});
+
+test('a user cannot update another user’s plant', function () {
+    $owner = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $owner->plantes()->create([
+        'nom' => 'Plante privée',
+        'description' => 'Une plante de test.',
+        'exposition' => 'Soleil',
+        'frequence_arrosage' => 'Hebdomadaire',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($otherUser)
+        ->put(route('jardin.update', $plante->id), [
+            'nom' => 'Nom modifié',
+            'description' => 'Description modifiée.',
+            'exposition' => 'Ombre',
+            'frequence_arrosage' => 'Mensuel',
+            'type_id' => $type->id,
+        ])
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('plantes', [
+        'id' => $plante->id,
+        'nom' => 'Plante privée',
+        'user_id' => $owner->id,
+    ]);
+});
+
+test('a user can delete a plant in their own garden', function () {
+    $user = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $user->plantes()->create([
+        'nom' => 'Plante à supprimer',
+        'description' => 'Une plante de test.',
+        'exposition' => 'Soleil',
+        'frequence_arrosage' => 'Hebdomadaire',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('jardin.destroy', $plante->id))
+        ->assertRedirect(route('jardin.index'));
+
+    $this->assertDatabaseMissing('plantes', [
+        'id' => $plante->id,
+    ]);
+});
+
+test('a user cannot delete another user’s plant', function () {
+    $owner = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $type = Type::factory()->create();
+    $plante = $owner->plantes()->create([
+        'nom' => 'Plante privée',
+        'description' => 'Une plante de test.',
+        'exposition' => 'Soleil',
+        'frequence_arrosage' => 'Hebdomadaire',
+        'type_id' => $type->id,
+    ]);
+
+    $this->actingAs($otherUser)
+        ->delete(route('jardin.destroy', $plante->id))
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('plantes', [
+        'id' => $plante->id,
+        'user_id' => $owner->id,
+    ]);
+});

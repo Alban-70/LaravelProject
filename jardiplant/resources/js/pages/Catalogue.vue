@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 type Conseil = {
     id: number;
     contenu: string;
+    user_id: number;
 };
 
 type Plante = {
@@ -21,6 +22,12 @@ type Plante = {
 defineProps<{
     plantes: Plante[];
 }>();
+
+function deleteConseil(id: number): void {
+    if (window.confirm('Voulez-vous vraiment supprimer ce conseil ?')) {
+        router.delete(route('conseils.destroy', id));
+    }
+}
 </script>
 
 <template>
@@ -31,13 +38,14 @@ defineProps<{
             <Link href="/" class="text-2xl font-bold text-green-800">Jardi Plant</Link>
 
             <nav class="flex gap-4">
-                <Link
-                    v-if="$page.props.auth.user"
-                    :href="route('jardin.index')"
-                    class="text-green-800 hover:underline"
-                >
-                    Mon jardin
-                </Link>
+                <template v-if="$page.props.auth.user">
+                    <Link :href="route('jardin.index')" class="text-green-800 hover:underline">
+                        Mon jardin
+                    </Link>
+                    <Link :href="route('conseils.create')" class="text-green-800 hover:underline">
+                        Ajouter un conseil
+                    </Link>
+                </template>
                 <template v-else>
                     <Link href="/login" class="text-green-800 hover:underline">Connexion</Link>
                     <Link href="/register" class="text-green-800 hover:underline">Inscription</Link>
@@ -68,8 +76,26 @@ defineProps<{
                     <div class="mt-4">
                         <h3 class="font-semibold">Conseils</h3>
                         <ul v-if="plante.conseils.length > 0" class="mt-2 list-inside list-disc">
-                            <li v-for="conseil in plante.conseils" :key="conseil.id">
+                            <li v-for="conseil in plante.conseils" :key="conseil.id" class="mb-2">
                                 {{ conseil.contenu }}
+                                <span
+                                    v-if="$page.props.auth.user && conseil.user_id === $page.props.auth.user.id"
+                                    class="ml-3 inline-flex gap-3"
+                                >
+                                    <Link
+                                        :href="route('conseils.edit', conseil.id)"
+                                        class="text-green-800 hover:underline"
+                                    >
+                                        Modifier
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        class="text-red-700 hover:underline"
+                                        @click="deleteConseil(conseil.id)"
+                                    >
+                                        Supprimer
+                                    </button>
+                                </span>
                             </li>
                         </ul>
                         <p v-else class="mt-2 text-gray-600">Aucun conseil pour cette plante.</p>
