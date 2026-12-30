@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Conseil;
+use App\Models\Plante;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +23,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('manage-plante', function (User $user, Plante $plante) {
+            return $user->id === $plante->user_id;
+        });
+
+        Gate::define('manage-conseil', function (User $user, Conseil $conseil) {
+            return $user->id === $conseil->user_id;
+        });
     }
 }

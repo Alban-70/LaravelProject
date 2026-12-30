@@ -2,7 +2,6 @@
 
 use App\Models\Type;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to login when visiting their garden', function () {
     $this->get(route('jardin.index'))
@@ -10,8 +9,6 @@ test('guests are redirected to login when visiting their garden', function () {
 });
 
 test('a user only sees their own plants', function () {
-    $this->withoutVite();
-
     $user = User::factory()->create();
     $otherUser = User::factory()->create();
     $type = Type::factory()->create(['nom' => 'Fleur']);
@@ -35,13 +32,19 @@ test('a user only sees their own plants', function () {
     $this->actingAs($user)
         ->get(route('jardin.index'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Jardin/Index')
-            ->has('plantes', 1)
-            ->where('plantes.0.nom', 'Ma rose')
-            ->has('types', 1)
-            ->where('types.0.nom', 'Fleur')
-        );
+        ->assertSee('Ma rose')
+        ->assertDontSee('Sa tulipe');
+});
+
+test('a logged-in user can open the plant creation form', function () {
+    $this->get(route('jardin.create'))->assertRedirect(route('login'));
+
+    Type::factory()->create(['nom' => 'Fleur']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('jardin.create'))
+        ->assertOk()
+        ->assertSee('Fleur');
 });
 
 test('a user can add a plant to their own garden', function () {
@@ -107,8 +110,6 @@ test('a plant must use an existing type', function () {
 });
 
 test('a user can open the edit form for their own plant', function () {
-    $this->withoutVite();
-
     $user = User::factory()->create();
     $type = Type::factory()->create();
     $plante = $user->plantes()->create([
@@ -122,11 +123,8 @@ test('a user can open the edit form for their own plant', function () {
     $this->actingAs($user)
         ->get(route('jardin.edit', $plante->id))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Jardin/Edit')
-            ->where('plante.nom', 'Ma plante')
-            ->where('plante.type_id', $type->id)
-        );
+        ->assertSee(['Ma plante', 'Une plante de test.'])
+        ->assertSeeInOrder(['value="'.$type->id.'"', 'selected', $type->nom], false);
 });
 
 test('a user cannot open another user’s plant edit form', function () {
@@ -143,7 +141,7 @@ test('a user cannot open another user’s plant edit form', function () {
 
     $this->actingAs($otherUser)
         ->get(route('jardin.edit', $plante->id))
-        ->assertNotFound();
+        ->assertForbidden();
 });
 
 test('a user can update a plant in their own garden', function () {
@@ -196,7 +194,7 @@ test('a user cannot update another user’s plant', function () {
             'frequence_arrosage' => 'Mensuel',
             'type_id' => $type->id,
         ])
-        ->assertNotFound();
+        ->assertForbidden();
 
     $this->assertDatabaseHas('plantes', [
         'id' => $plante->id,
@@ -239,7 +237,7 @@ test('a user cannot delete another user’s plant', function () {
 
     $this->actingAs($otherUser)
         ->delete(route('jardin.destroy', $plante->id))
-        ->assertNotFound();
+        ->assertForbidden();
 
     $this->assertDatabaseHas('plantes', [
         'id' => $plante->id,

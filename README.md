@@ -51,7 +51,8 @@ DB_PASSWORD=ton_mot_de_passe
 # Créer les tables
 php artisan migrate
 
-# (Optionnel) Remplir la base avec des données de test, quand les seeders existent
+# (Optionnel) Ajouter des données de démonstration, sans rien effacer
+# Comptes : camille@example.com et leo@example.com, mot de passe : password
 php artisan db:seed
 
 # Installer et compiler les assets front

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -19,12 +19,12 @@ const breadcrumbs: BreadcrumbItem[] = [
             <h1 class="text-2xl font-semibold">Bienvenue dans Jardi Plant</h1>
             <p>Consultez et gérez les plantes de votre jardin personnel.</p>
             <div>
-                <Link
-                    :href="route('jardin.index')"
+                <a
+                    href="/jardin"
                     class="inline-block rounded bg-green-700 px-4 py-2 text-white hover:bg-green-800"
                 >
                     Accéder à mon jardin
-                </Link>
+                </a>
             </div>
         </div>
     </AppLayout>

@@ -2,22 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Plante;
 use App\Models\Type;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class JardinController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
-        $plantes = $request->user()->plantes()->with('type')->get();
-        $types = Type::all();
+        return view('jardin.index', [
+            'plantes' => $request->user()->plantes()->with('type')->orderBy('nom')->get(),
+        ]);
+    }
 
-        return Inertia::render('Jardin/Index', [
-            'plantes' => $plantes,
-            'types' => $types,
+    public function create(): View
+    {
+        return view('jardin.create', [
+            'types' => Type::orderBy('nom')->get(),
         ]);
     }
 
@@ -25,34 +29,35 @@ class JardinController extends Controller
     {
         $request->user()->plantes()->create($this->validatePlant($request));
 
-        return to_route('jardin.index');
+        return to_route('jardin.index')->with('status', 'Votre plante a été ajoutée.');
     }
 
-    public function edit(Request $request, int $id): Response
+    public function edit(Plante $plante): View
     {
-        $plante = $request->user()->plantes()->findOrFail($id);
-        $types = Type::all();
+        Gate::authorize('manage-plante', $plante);
 
-        return Inertia::render('Jardin/Edit', [
+        return view('jardin.edit', [
             'plante' => $plante,
-            'types' => $types,
+            'types' => Type::orderBy('nom')->get(),
         ]);
     }
 
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(Request $request, Plante $plante): RedirectResponse
     {
-        $plante = $request->user()->plantes()->findOrFail($id);
+        Gate::authorize('manage-plante', $plante);
+
         $plante->update($this->validatePlant($request));
 
-        return to_route('jardin.index');
+        return to_route('jardin.index')->with('status', 'Votre plante a été modifiée.');
     }
 
-    public function destroy(Request $request, int $id): RedirectResponse
+    public function destroy(Plante $plante): RedirectResponse
     {
-        $plante = $request->user()->plantes()->findOrFail($id);
+        Gate::authorize('manage-plante', $plante);
+
         $plante->delete();
 
-        return to_route('jardin.index');
+        return to_route('jardin.index')->with('status', 'Votre plante a été supprimée.');
     }
 
     private function validatePlant(Request $request): array

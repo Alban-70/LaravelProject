@@ -9,7 +9,7 @@ class TypeSeeder extends Seeder
 {
     public function run(): void
     {
-        $types = ['Fleur', 'Arbre', 'Légume', 'Aromatique'];
+        $types = ['Fleur', 'Arbre', 'Légume', 'Aromatique', 'Plante d’intérieur'];
 
         foreach ($types as $nom) {
             Type::firstOrCreate(['nom' => $nom]);

@@ -4,35 +4,23 @@ use App\Models\Conseil;
 use App\Models\Plante;
 use App\Models\Type;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests must log in before adding a gardening tip', function () {
-    $this->get(route('conseils.create'))
-        ->assertRedirect(route('login'));
-
     $this->post(route('conseils.store'), [])
         ->assertRedirect(route('login'));
 });
 
-test('a logged-in user can open the gardening tip form', function () {
-    $this->withoutVite();
-
-    $user = User::factory()->create();
+test('only logged-in users see the gardening tip form on the plant page', function () {
     $plante = Plante::factory()->create();
 
-    $this->actingAs($user)
-        ->get(route('conseils.create'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Conseils/Create')
-            ->has('plantes', 1)
-            ->where('plantes.0.nom', $plante->nom)
-        );
+    $this->get(route('plantes.show', $plante))->assertDontSee('Partager un conseil');
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('plantes.show', $plante))
+        ->assertSee('Partager un conseil');
 });
 
-test('a logged-in user can add a tip to a plant and it appears in the catalogue', function () {
-    $this->withoutVite();
-
+test('a logged-in user can add a tip to a plant and it appears on the plant page', function () {
     $user = User::factory()->create();
     $otherUser = User::factory()->create();
     $type = Type::factory()->create();
@@ -50,7 +38,7 @@ test('a logged-in user can add a tip to a plant and it appears in the catalogue'
             'contenu' => 'Arrosez régulièrement.',
             'user_id' => $otherUser->id,
         ])
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('plantes.show', $plante));
 
     $this->assertDatabaseHas('conseils', [
         'plante_id' => $plante->id,
@@ -63,11 +51,8 @@ test('a logged-in user can add a tip to a plant and it appears in the catalogue'
         'user_id' => $otherUser->id,
     ]);
 
-    $this->get(route('home'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Catalogue')
-            ->where('plantes.0.conseils.0.contenu', 'Arrosez régulièrement.')
-        );
+    $this->get(route('plantes.show', $plante))
+        ->assertSee('Arrosez régulièrement.');
 });
 
 test('a tip must include content and a plant', function () {
@@ -114,8 +99,6 @@ test('guests cannot edit update or delete a gardening tip', function () {
 });
 
 test('a user can open the edit form for their own tip', function () {
-    $this->withoutVite();
-
     $user = User::factory()->create();
     $plante = Plante::factory()->create();
     $conseil = $user->conseils()->create([
@@ -126,11 +109,7 @@ test('a user can open the edit form for their own tip', function () {
     $this->actingAs($user)
         ->get(route('conseils.edit', $conseil->id))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Conseils/Edit')
-            ->where('conseil.contenu', 'Arrosez le matin.')
-            ->where('conseil.plante_id', $plante->id)
-        );
+        ->assertSee('Arrosez le matin.');
 });
 
 test('a user cannot open another users tip edit form', function () {
@@ -144,7 +123,7 @@ test('a user cannot open another users tip edit form', function () {
 
     $this->actingAs($otherUser)
         ->get(route('conseils.edit', $conseil->id))
-        ->assertNotFound();
+        ->assertForbidden();
 });
 
 test('a user can update their own tip without changing its author', function () {
@@ -162,7 +141,7 @@ test('a user can update their own tip without changing its author', function () 
             'contenu' => 'Nouveau conseil.',
             'user_id' => $otherUser->id,
         ])
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('plantes.show', $plante));
 
     $this->assertDatabaseHas('conseils', [
         'id' => $conseil->id,
@@ -185,7 +164,7 @@ test('a user cannot update another users tip', function () {
             'plante_id' => $plante->id,
             'contenu' => 'Conseil modifié.',
         ])
-        ->assertNotFound();
+        ->assertForbidden();
 
     $this->assertDatabaseHas('conseils', [
         'id' => $conseil->id,
@@ -204,7 +183,7 @@ test('a user can delete their own tip', function () {
 
     $this->actingAs($user)
         ->delete(route('conseils.destroy', $conseil->id))
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('plantes.show', $plante));
 
     $this->assertDatabaseMissing('conseils', [
         'id' => $conseil->id,
@@ -222,7 +201,7 @@ test('a user cannot delete another users tip', function () {
 
     $this->actingAs($otherUser)
         ->delete(route('conseils.destroy', $conseil->id))
-        ->assertNotFound();
+        ->assertForbidden();
 
     $this->assertDatabaseHas('conseils', [
         'id' => $conseil->id,
