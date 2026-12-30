@@ -4,15 +4,10 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\ConseilController;
 use App\Http\Controllers\JardinController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [CatalogueController::class, 'home'])->name('home');
 Route::get('plantes', [CatalogueController::class, 'index'])->name('plantes.index');
 Route::get('plantes/{plante}', [CatalogueController::class, 'show'])->name('plantes.show');
-
-Route::get('dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('jardin', [JardinController::class, 'index'])->name('jardin.index');

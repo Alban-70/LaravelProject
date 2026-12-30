@@ -16,7 +16,7 @@ Groupe : Noa BIGEARD, Alban CHOULET, Martin CUINET
 ```bash
 # 1. Récupérer le projet
 git clone https://github.com/Alban-70/LaravelProject.git
-cd jardiplant
+cd LaravelProject/jardiplant
 
 # 2. Installer les dépendances PHP
 composer install
@@ -68,8 +68,11 @@ Le site est alors accessible sur http://127.0.0.1:8000
 ## Commandes utiles
 
 ```bash
-# Repartir d'une base vide avec les données de test
+# Attention : efface toute la base, puis la remplit avec les données de démonstration
 php artisan migrate:fresh --seed
+
+# Lancer les tests
+php artisan test
 
 # Vider les caches en cas de souci
 php artisan optimize:clear
